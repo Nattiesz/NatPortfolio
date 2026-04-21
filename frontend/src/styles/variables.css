@@ -1,0 +1,71 @@
+/* ── CSS Custom Properties — Design Tokens ─────────────────────────────── */
+:root {
+  /* Colors — Dark Theme (arissar.com inspired) */
+  --color-bg:           #0a0a0a;
+  --color-bg-secondary: #111111;
+  --color-bg-admin:     #0d0d0d;
+  --color-surface:      #1a1a1a;
+  --color-surface-hover:#222222;
+  --color-border:       rgba(255, 255, 255, 0.08);
+  --color-border-hover: rgba(255, 255, 255, 0.16);
+
+  --color-text:         #c8c8c8;
+  --color-text-strong:  #f0f0f0;
+  --color-text-muted:   #6b6b6b;
+  --color-text-faint:   #3a3a3a;
+
+  --color-accent:       #d4a843;      /* warm gold — editorial feel */
+  --color-accent-hover: #e0bc6a;
+  --color-accent-soft:  rgba(212, 168, 67, 0.12);
+
+  /* Typography */
+  --font-sans:   'Plus Jakarta Sans', -apple-system, sans-serif;
+  --font-serif:  'DM Serif Display', Georgia, serif;
+  --font-mono:   'JetBrains Mono', 'Fira Code', monospace;
+
+  /* Spacing (4px base) */
+  --space-1:  0.25rem;
+  --space-2:  0.5rem;
+  --space-3:  0.75rem;
+  --space-4:  1rem;
+  --space-5:  1.25rem;
+  --space-6:  1.5rem;
+  --space-8:  2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+
+  /* Layout */
+  --max-width:    1440px;
+  --nav-height:   72px;
+
+  /* Border Radius */
+  --radius-sm:    4px;
+  --radius-md:    8px;
+  --radius-lg:    16px;
+  --radius-xl:    24px;
+  --radius-full:  9999px;
+
+  /* Shadows */
+  --shadow-sm:    0 1px 3px rgba(0,0,0,0.4);
+  --shadow-md:    0 4px 16px rgba(0,0,0,0.5);
+  --shadow-lg:    0 12px 40px rgba(0,0,0,0.6);
+  --shadow-glow:  0 0 40px rgba(212, 168, 67, 0.15);
+
+  /* Transitions */
+  --ease-out:     cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-in-out:  cubic-bezier(0.45, 0, 0.55, 1);
+  --ease-spring:  cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Z-index layers */
+  --z-behind:   -1;
+  --z-base:      0;
+  --z-content:   10;
+  --z-overlay:   100;
+  --z-modal:     200;
+  --z-nav:       300;
+  --z-toast:     400;
+}
