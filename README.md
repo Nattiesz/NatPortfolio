@@ -19,7 +19,11 @@ A modern portfolio website built with Vue.js (Frontend) and Node.js/Express (Bac
 - Docker and Docker Compose
 
 ### Development
-1. Clone the repository
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Nattiesz/NatPortfolio.git
+   cd NatPortfolio
+   ```
 2. Create a `.env` file based on `.env.example`
 3. Run the development environment:
    ```bash
