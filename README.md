@@ -1,34 +1,83 @@
-# PortfolioNat
+# 🌟 NatPortfolio - โปรเจคพอร์ตโฟลิโอสุดพรีเมียม
 
-A modern portfolio website built with Vue.js (Frontend) and Node.js/Express (Backend).
+ยินดีต้อนรับสู่โปรเจค **NatPortfolio**! โปรเจคนี้ถูกออกแบบมาเพื่อให้คุณมีเว็บไซต์พอร์ตโฟลิโอที่สวยงาม ทันสมัย และจัดการข้อมูลได้ง่ายผ่านระบบหลังบ้าน (Admin Dashboard)
 
-## Features
-- **Dynamic Portfolio**: Showcases projects and skills.
-- **Admin Dashboard**: Manage projects, categories, and skills.
-- **Docker Support**: Containerized environment for development and production.
-- **Responsive Design**: Works on mobile and desktop.
+---
 
-## Technology Stack
-- **Frontend**: Vue 3, Vite, Pinia, Vue Router
-- **Backend**: Node.js, Express, Sequelize (PostgreSQL)
-- **Deployment**: Docker, Docker Compose, Nginx
+## 🚀 คู่มือการติดตั้งสำหรับมือใหม่ (Step-by-Step)
 
-## Getting Started
+หากคุณไม่เคยเขียนโค้ดมาก่อน หรือไม่เคยตั้งค่าโปรแกรมใดๆ เลย ไม่ต้องกังวลครับ! เพียงทำตามขั้นตอนด้านล่างนี้คุณก็จะสามารถรันโปรเจคนี้ได้ในเครื่องของคุณเอง
 
-### Prerequisites
-- Docker and Docker Compose
+### 1. เตรียมความพร้อม (สิ่งที่ต้องมีในเครื่อง)
+ก่อนอื่น คุณต้องติดตั้งโปรแกรม 2 อย่างนี้ลงในเครื่องก่อนครับ:
 
-### Development
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Nattiesz/NatPortfolio.git
-   cd NatPortfolio
-   ```
-2. Create a `.env` file based on `.env.example`
-3. Run the development environment:
-   ```bash
-   docker-compose up -d
-   ```
+1.  **Docker Desktop** (หัวใจหลักที่ใช้รันโปรเจค):
+    *   ไปที่ [Docker Website](https://www.docker.com/products/docker-desktop/)
+    *   ดาวน์โหลดและติดตั้งตามระบบปฏิบัติการของคุณ (Windows/Mac)
+    *   **สำคัญ:** เมื่อติดตั้งเสร็จแล้ว ต้องเปิดโปรแกรม Docker Desktop ทิ้งไว้ด้วยนะครับ
+2.  **Git**:
+    *   ไปที่ [Git SCM](https://git-scm.com/downloads)
+    *   ดาวน์โหลดและติดตั้งให้เรียบร้อย
 
-## Author
-- [Nattiesz](https://github.com/Nattiesz)
+---
+
+### 2. วิธีนำโปรเจคลงเครื่อง
+1.  เปิดโปรแกรม **Terminal** (Mac) หรือ **PowerShell/Command Prompt** (Windows) ขึ้นมา
+2.  พิมพ์คำสั่งนี้เพื่อดาวน์โหลดโค้ด:
+    ```bash
+    git clone https://github.com/Nattiesz/NatPortfolio.git
+    ```
+3.  เข้าไปในโฟลเดอร์โปรเจค:
+    ```bash
+    cd NatPortfolio
+    ```
+
+---
+
+### 3. การตั้งค่าก่อนเริ่มรัน (Environment Setup)
+โปรเจคนี้ต้องมีไฟล์สำหรับเก็บความลับ (เช่น รหัสผ่านฐานข้อมูล) ซึ่งเราเรียกว่าไฟล์ `.env` ครับ:
+
+1.  มองหาไฟล์ที่ชื่อว่า `.env.example` ในโฟลเดอร์โปรเจค
+2.  ทำการ **Copy** ไฟล์นั้นแล้วเปลี่ยนชื่อเป็น `.env` (เฉยๆ ไม่มีคำว่า .example)
+    *   *เคล็ดลับ:* ถ้าทำใน Terminal ให้พิมพ์ `cp .env.example .env` (Mac) หรือ `copy .env.example .env` (Windows)
+
+---
+
+### 4. สั่งรันโปรเจค (Magic Moment!)
+เมื่อเตรียมทุกอย่างพร้อมแล้ว ให้พิมพ์คำสั่งนี้ใน Terminal ครับ:
+
+```bash
+docker-compose up -d
+```
+
+*คำสั่งนี้จะทำการดาวน์โหลดสิ่งที่จำเป็นและสร้างเซิร์ฟเวอร์จำลองขึ้นมาในเครื่องคุณโดยอัตโนมัติ อาจจะใช้เวลา 2-5 นาทีในครั้งแรกครับ*
+
+---
+
+## 🌐 วิธีเข้าใช้งานโปรเจค
+
+เมื่อรันสำเร็จแล้ว คุณสามารถเข้าดูหน้าเว็บได้ผ่าน Browser (Chrome/Safari) ดังนี้:
+
+*   **หน้าเว็บพอร์ตโฟลิโอ (Frontend):** เข้าไปที่ [http://localhost:5173](http://localhost:5173)
+*   **ระบบจัดการหลังบ้าน (Admin Dashboard):** เข้าไปที่ [http://localhost:5173/admin](http://localhost:5173/admin)
+*   **ระบบ API (Backend):** ทำงานอยู่ที่ [http://localhost:3000](http://localhost:3000)
+
+---
+
+## 🛠 วิธีปิดและเปิดใหม่ในครั้งต่อไป
+
+*   **ถ้าต้องการปิดโปรเจค:** พิมพ์ `docker-compose down`
+*   **ถ้าต้องการเปิดอีกครั้ง:** พิมพ์ `docker-compose up -d` (อย่าลืมเปิด Docker Desktop ก่อนนะครับ)
+
+---
+
+## 🗂 โครงสร้างโปรเจค (สำหรับผู้ที่เริ่มสนใจโค้ด)
+*   `/frontend`: ส่วนหน้าตาเว็บไซต์ที่ผู้เข้าชมเห็น (ใช้ Vue.js)
+*   `/backend`: ส่วนระบบหลังบ้านและการจัดการฐานข้อมูล (ใช้ Node.js)
+*   `/docker`: การตั้งค่าเซิร์ฟเวอร์จำลอง
+*   `docker-compose.yml`: ไฟล์ควบคุมการทำงานของทุกส่วนเข้าด้วยกัน
+
+---
+
+**ผู้พัฒนา:** [Nattiesz](https://github.com/Nattiesz)  
+*ขอให้สนุกกับการสร้างสรรค์พอร์ตโฟลิโอของคุณนะครับ!* 🎨✨
