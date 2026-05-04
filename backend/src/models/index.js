@@ -1,14 +1,18 @@
 const { DataTypes } = require('sequelize')
 const { sequelize } = require('../config/database')
 
+const User = require('./User')
+const Category = require('./Category')
+const Project = require('./Project')
+
 const ProjectImage = sequelize.define('ProjectImage', {
   id: {
-    type: DataTypes.UUID,
-    defaultValue: DataTypes.UUIDV4,
+    type: DataTypes.INTEGER,
+    autoIncrement: true,
     primaryKey: true
   },
   project_id: {
-    type: DataTypes.UUID,
+    type: DataTypes.INTEGER,
     allowNull: false,
     references: { model: 'projects', key: 'id' }
   },
@@ -30,8 +34,8 @@ const ProjectImage = sequelize.define('ProjectImage', {
 
 const Skill = sequelize.define('Skill', {
   id: {
-    type: DataTypes.UUID,
-    defaultValue: DataTypes.UUIDV4,
+    type: DataTypes.INTEGER,
+    autoIncrement: true,
     primaryKey: true
   },
   name: {
@@ -53,6 +57,11 @@ const Skill = sequelize.define('Skill', {
     validate: { min: 0, max: 100 },
     comment: 'Skill proficiency 0–100'
   },
+  status_active: {
+    type: DataTypes.BOOLEAN,
+    defaultValue: true,
+    comment: '1 for active, 0 for inactive'
+  },
   sort_order: {
     type: DataTypes.INTEGER,
     defaultValue: 0
@@ -63,8 +72,8 @@ const Skill = sequelize.define('Skill', {
 
 const Profile = sequelize.define('Profile', {
   id: {
-    type: DataTypes.UUID,
-    defaultValue: DataTypes.UUIDV4,
+    type: DataTypes.INTEGER,
+    autoIncrement: true,
     primaryKey: true
   },
   name: {
@@ -122,8 +131,8 @@ const Profile = sequelize.define('Profile', {
 
 const Media = sequelize.define('Media', {
   id: {
-    type: DataTypes.UUID,
-    defaultValue: DataTypes.UUIDV4,
+    type: DataTypes.INTEGER,
+    autoIncrement: true,
     primaryKey: true
   },
   filename: {
@@ -154,4 +163,11 @@ const Media = sequelize.define('Media', {
   tableName: 'media'
 })
 
-module.exports = { ProjectImage, Skill, Profile, Media }
+// ── Associations ──────────────────────────────────────────────────────────
+Project.belongsTo(Category, { foreignKey: 'category_id', as: 'category', onDelete: 'SET NULL' })
+Category.hasMany(Project, { foreignKey: 'category_id', as: 'projects', onDelete: 'SET NULL' })
+
+Project.hasMany(ProjectImage, { foreignKey: 'project_id', as: 'images', onDelete: 'CASCADE' })
+ProjectImage.belongsTo(Project, { foreignKey: 'project_id', as: 'project' })
+
+module.exports = { sequelize, User, Category, Project, ProjectImage, Skill, Profile, Media }

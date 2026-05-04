@@ -1,9 +1,7 @@
 const express = require('express')
 const router = express.Router()
 const { Op } = require('sequelize')
-const Project = require('../models/Project')
-const Category = require('../models/Category')
-const { ProjectImage } = require('../models/index')
+const { Project, Category, ProjectImage } = require('../models/index')
 const auth = require('../middleware/auth')
 
 // ── GET /api/projects — Public list ──────────────────────────────────────
@@ -17,7 +15,7 @@ router.get('/', async (req, res) => {
     const projects = await Project.findAndCountAll({
       where,
       include: [
-        { model: Category, attributes: ['id', 'name', 'slug', 'color'] },
+        { model: Category, as: 'category', attributes: ['id', 'name', 'slug', 'color'] },
         { model: ProjectImage, as: 'images', limit: 1, order: [['sort_order', 'ASC']] }
       ],
       order: [['sort_order', 'ASC'], ['created_at', 'DESC']],
@@ -42,7 +40,7 @@ router.get('/:slug', async (req, res) => {
     const project = await Project.findOne({
       where: { slug: req.params.slug, is_published: true },
       include: [
-        { model: Category, attributes: ['id', 'name', 'slug', 'color'] },
+        { model: Category, as: 'category', attributes: ['id', 'name', 'slug', 'color'] },
         { model: ProjectImage, as: 'images', order: [['sort_order', 'ASC']] }
       ]
     })
@@ -91,7 +89,7 @@ router.delete('/:id', auth, async (req, res) => {
 router.get('/admin/all', auth, async (req, res) => {
   try {
     const projects = await Project.findAll({
-      include: [{ model: Category, attributes: ['id', 'name', 'slug'] }],
+      include: [{ model: Category, as: 'category', attributes: ['id', 'name', 'slug'] }],
       order: [['sort_order', 'ASC'], ['created_at', 'DESC']]
     })
     res.json(projects)

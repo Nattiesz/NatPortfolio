@@ -64,11 +64,15 @@ const router = createRouter({
   history: createWebHistory(),
   routes,
   scrollBehavior(to, from, savedPosition) {
-    if (savedPosition) return savedPosition
     if (to.hash) return { el: to.hash, behavior: 'smooth' }
     return { top: 0, behavior: 'smooth' }
   }
 })
+
+// Disable browser native scroll restoration to always start at top
+if ('scrollRestoration' in history) {
+  history.scrollRestoration = 'manual'
+}
 
 // ── Navigation Guards ─────────────────────────────────────────────────────
 router.beforeEach(async (to) => {

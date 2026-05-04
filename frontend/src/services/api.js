@@ -12,7 +12,7 @@ api.interceptors.response.use(
   err => {
     if (err.response?.status === 401) {
       const adminPath = import.meta.env.VITE_ADMIN_PATH || 'nat-studio'
-      if (window.location.pathname.startsWith(`/${adminPath}`)) {
+      if (window.location.pathname.startsWith(`/${adminPath}`) && !window.location.pathname.includes('/login')) {
         window.location.href = `/${adminPath}/login`
       }
     }

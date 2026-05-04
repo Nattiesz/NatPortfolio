@@ -29,7 +29,6 @@
           v-for="project in filtered"
           :key="project.id"
           :project="project"
-          @open="openProject"
         />
       </TransitionGroup>
 
@@ -44,30 +43,26 @@
       </div>
     </div>
 
-    <!-- Project Modal -->
-    <ProjectModal :project="selectedProject" @close="selectedProject = null" />
   </section>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import ProjectCard from './ProjectCard.vue'
-import ProjectModal from './ProjectModal.vue'
 import api from '@/services/api'
 
 const projects = ref([])
 const categories = ref([])
 const loading = ref(true)
 const activeCategory = ref('all')
-const selectedProject = ref(null)
+
 
 const filtered = computed(() => {
   if (activeCategory.value === 'all') return projects.value
-  return projects.value.filter(p => p.Category?.slug === activeCategory.value)
+  return projects.value.filter(p => p.category?.slug === activeCategory.value)
 })
 
 function setCategory(slug) { activeCategory.value = slug }
-function openProject(project) { selectedProject.value = project }
 
 onMounted(async () => {
   try {
@@ -92,41 +87,48 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.work-section { background: var(--color-bg); }
+.work-section { background: var(--color-bg); padding: var(--space-32) 0; transition: var(--theme-transition); }
 
 .section-header {
-  margin-bottom: var(--space-10);
+  margin-bottom: var(--space-16);
 }
 .section-label {
   display: block;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: var(--color-accent);
-  margin-bottom: var(--space-3);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-4);
 }
-.section-title { color: var(--color-text-strong); }
+.section-title { 
+  color: var(--color-text-strong); 
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
 
 .filter-tabs {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--space-3);
   flex-wrap: wrap;
-  margin-bottom: var(--space-12);
+  margin-bottom: var(--space-16);
 }
 .filter-btn {
-  padding: var(--space-2) var(--space-5);
+  padding: var(--space-2) var(--space-6);
   border-radius: var(--radius-full);
   border: 1px solid var(--color-border);
   background: transparent;
   color: var(--color-text-muted);
   font-family: var(--font-sans);
-  font-size: 0.8125rem;
-  font-weight: 500;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: all 0.3s var(--ease-out);
 }
-.filter-btn:hover { border-color: var(--color-border-hover); color: var(--color-text); }
+.filter-btn:hover { border-color: var(--color-text-strong); color: var(--color-text-strong); }
 .filter-btn.active {
   background: var(--color-text-strong);
   border-color: var(--color-text-strong);
@@ -135,8 +137,12 @@ onMounted(async () => {
 
 .project-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: var(--space-6);
+  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+  gap: var(--space-12);
+}
+
+@media (max-width: 768px) {
+  .project-grid { grid-template-columns: 1fr; gap: var(--space-8); }
 }
 
 .card-skeleton { height: 420px; }

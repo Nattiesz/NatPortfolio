@@ -4,6 +4,7 @@
     <HeroSection :profile="profile" />
     <WorkSection />
     <AboutSection :profile="profile" />
+    <SkillsSection />
     <ContactSection :profile="profile" />
     <AppFooter :profile="profile" />
   </div>
@@ -15,6 +16,7 @@ import NavBar from '@/components/public/NavBar.vue'
 import HeroSection from '@/components/public/HeroSection.vue'
 import WorkSection from '@/components/public/WorkSection.vue'
 import AboutSection from '@/components/public/AboutSection.vue'
+import SkillsSection from '@/components/public/SkillsSection.vue'
 import ContactSection from '@/components/public/ContactSection.vue'
 import AppFooter from '@/components/public/AppFooter.vue'
 import api from '@/services/api'

@@ -5,7 +5,8 @@ const auth = require('../middleware/auth')
 
 router.get('/', async (req, res) => {
   try {
-    const skills = await Skill.findAll({ order: [['sort_order', 'ASC']] })
+    const where = req.query.public === 'true' ? { status_active: true } : {}
+    const skills = await Skill.findAll({ where, order: [['sort_order', 'ASC']] })
     res.json(skills)
   } catch (err) { res.status(500).json({ error: err.message }) }
 })

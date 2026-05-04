@@ -62,6 +62,7 @@
 import { ref, onMounted } from 'vue'
 import AdminLayout from '@/components/admin/AdminLayout.vue'
 import api from '@/services/api'
+import Swal from 'sweetalert2'
 
 const media = ref([])
 const loading = ref(true)
@@ -98,15 +99,37 @@ async function handleUpload(e) {
 function selectItem(item) { selected.value = item }
 
 async function deleteItem(id) {
-  if (!confirm('Delete this file?')) return
-  await api.delete(`/media/${id}`)
-  media.value = media.value.filter(m => m.id !== id)
-  if (selected.value?.id === id) selected.value = null
+  const result = await Swal.fire({
+    title: 'Are you sure?',
+    text: "Delete this file?",
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#ef4444',
+    cancelButtonColor: '#6b7280',
+    confirmButtonText: 'Yes, delete it!'
+  })
+  if (!result.isConfirmed) return
+  
+  try {
+    await api.delete(`/media/${id}`)
+    media.value = media.value.filter(m => m.id !== id)
+    if (selected.value?.id === id) selected.value = null
+    Swal.fire('Deleted!', 'File has been deleted.', 'success')
+  } catch {
+    Swal.fire('Error', 'Failed to delete file', 'error')
+  }
 }
 
 function copyUrl(url) {
   navigator.clipboard.writeText(url)
-  alert('URL copied to clipboard!')
+  Swal.fire({
+    toast: true,
+    position: 'top-end',
+    icon: 'success',
+    title: 'URL copied to clipboard!',
+    showConfirmButton: false,
+    timer: 2000
+  })
 }
 
 function formatSize(bytes) {

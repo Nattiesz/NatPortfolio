@@ -3,8 +3,8 @@ const { sequelize } = require('../config/database')
 
 const Project = sequelize.define('Project', {
   id: {
-    type: DataTypes.UUID,
-    defaultValue: DataTypes.UUIDV4,
+    type: DataTypes.INTEGER,
+    autoIncrement: true,
     primaryKey: true
   },
   title: {
@@ -31,7 +31,7 @@ const Project = sequelize.define('Project', {
     comment: 'URL or path to cover image'
   },
   category_id: {
-    type: DataTypes.UUID,
+    type: DataTypes.INTEGER,
     allowNull: true,
     references: { model: 'categories', key: 'id' }
   },

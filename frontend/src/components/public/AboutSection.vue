@@ -10,30 +10,10 @@
             <p>{{ profile?.bio || 'I am a creative designer who loves crafting beautiful and meaningful digital experiences.' }}</p>
           </div>
 
-          <!-- Skills tags -->
-          <div class="skill-tags reveal" style="transition-delay:0.2s" v-if="skills.length">
-            <span v-for="skill in skills" :key="skill.id" class="tag skill-tag">
-              {{ skill.name }}
-            </span>
-          </div>
-
-          <!-- Social Links -->
-          <div class="social-links" v-if="socialLinks.length">
-            <a
-              v-for="link in socialLinks"
-              :key="link.key"
-              :href="link.url"
-              target="_blank"
-              rel="noopener"
-              class="social-link"
-              :title="link.label"
-            >{{ link.label }} ↗</a>
-          </div>
-
           <!-- Resume -->
-          <div class="about-actions" v-if="profile?.resume_url">
+          <div class="about-actions" v-if="profile?.resume_url" style="margin-top: 2rem;">
             <a :href="profile.resume_url" target="_blank" class="btn btn-ghost">
-              Download CV
+              Download Resume
             </a>
           </div>
         </div>
@@ -55,29 +35,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
-import api from '@/services/api'
-
 const props = defineProps({ profile: Object })
-const skills = ref([])
-
-onMounted(async () => {
-  try {
-    const res = await api.get('/skills')
-    skills.value = res.data
-  } catch {}
-})
-
-const socialLinks = computed(() => {
-  if (!props.profile?.social_links) return []
-  const map = {
-    instagram: 'Instagram', behance: 'Behance', dribbble: 'Dribbble',
-    linkedin: 'LinkedIn', github: 'GitHub'
-  }
-  return Object.entries(props.profile.social_links)
-    .filter(([, url]) => url)
-    .map(([key, url]) => ({ key, url, label: map[key] || key }))
-})
 </script>
 
 <style scoped>
@@ -113,28 +71,6 @@ const socialLinks = computed(() => {
   color: var(--color-text-muted);
   margin-bottom: var(--space-8);
 }
-.skill-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-bottom: var(--space-8);
-}
-.skill-tag { transition: border-color 0.2s ease; }
-.skill-tag:hover { border-color: var(--color-accent); color: var(--color-accent); }
-
-.social-links {
-  display: flex;
-  gap: var(--space-5);
-  flex-wrap: wrap;
-  margin-bottom: var(--space-8);
-}
-.social-link {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--color-text-muted);
-  transition: color 0.2s ease;
-}
-.social-link:hover { color: var(--color-accent); }
 
 /* Avatar */
 .about-visual { display: flex; justify-content: center; }

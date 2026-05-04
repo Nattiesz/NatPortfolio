@@ -1,5 +1,5 @@
 <template>
-  <article class="project-card" @click="$emit('open', project)">
+  <RouterLink :to="`/project/${project.slug}`" class="project-card">
     <!-- Cover Image -->
     <div class="card-image">
       <img
@@ -19,8 +19,8 @@
     <!-- Info -->
     <div class="card-info">
       <div class="card-meta">
-        <span class="tag" v-if="project.Category" :style="{ borderColor: project.Category.color + '40', color: project.Category.color }">
-          {{ project.Category.name }}
+        <span class="tag" v-if="project.category" :style="{ borderColor: project.category.color + '40', color: project.category.color }">
+          {{ project.category.name }}
         </span>
         <span class="card-timeline" v-if="project.timeline_start">
           {{ project.timeline_start }}
@@ -33,14 +33,13 @@
         <span class="tool" v-for="tool in toolsList" :key="tool">{{ tool }}</span>
       </div>
     </div>
-  </article>
+  </RouterLink>
 </template>
 
 <script setup>
 import { computed } from 'vue'
 
 const props = defineProps({ project: { type: Object, required: true } })
-defineEmits(['open'])
 
 const toolsList = computed(() =>
   props.project.tools_used?.split(',').map(t => t.trim()).slice(0, 3) || []
@@ -50,47 +49,48 @@ const toolsList = computed(() =>
 <style scoped>
 .project-card {
   cursor: pointer;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  transition: border-color 0.3s ease, transform 0.3s var(--ease-spring), box-shadow 0.3s ease;
+  background: transparent;
+  transition: transform 0.4s var(--ease-out);
   display: flex;
   flex-direction: column;
+  gap: var(--space-6);
 }
 .project-card:hover {
-  border-color: var(--color-border-hover);
-  transform: translateY(-6px);
-  box-shadow: var(--shadow-lg);
+  transform: translateY(-8px);
 }
-.project-card:hover .card-overlay { opacity: 1; }
-.project-card:hover .card-image img { transform: scale(1.05); }
+.project-card:hover .card-image img {
+  transform: scale(1.05);
+}
+.project-card:hover .card-title {
+  color: var(--color-accent);
+}
 
 .card-image {
   position: relative;
-  aspect-ratio: 4/3;
+  aspect-ratio: 16/10;
   overflow: hidden;
-  background: var(--color-surface-hover);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-secondary);
 }
 .card-image img {
   width: 100%; height: 100%;
   object-fit: cover;
-  transition: transform 0.5s var(--ease-out);
+  transition: transform 0.6s var(--ease-out);
 }
 .card-placeholder {
   width: 100%; height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-serif);
-  font-size: 4rem;
+  font-family: var(--font-sans);
+  font-size: 3rem;
+  font-weight: 800;
   color: var(--color-text-faint);
-  font-style: italic;
 }
 .card-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(0,0,0,0.6);
+  background: rgba(0,0,0,0.1);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -98,59 +98,62 @@ const toolsList = computed(() =>
   transition: opacity 0.3s ease;
 }
 .card-view-label {
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   color: white;
   text-transform: uppercase;
+  background: rgba(0,0,0,0.5);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  backdrop-filter: blur(8px);
 }
+.project-card:hover .card-overlay { opacity: 1; }
 
 .card-info {
-  padding: var(--space-5) var(--space-5) var(--space-5);
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  flex: 1;
+  gap: var(--space-2);
 }
 .card-meta {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  flex-wrap: wrap;
-}
-.card-timeline {
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
   color: var(--color-text-muted);
 }
 .card-title {
-  font-family: var(--font-serif);
-  font-size: 1.25rem;
+  font-family: var(--font-sans);
+  font-size: 1.5rem;
+  font-weight: 800;
   color: var(--color-text-strong);
-  font-style: italic;
-  line-height: 1.3;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  transition: color 0.3s ease;
 }
 .card-tagline {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   color: var(--color-text-muted);
-  line-height: 1.5;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  line-height: 1.6;
+  max-width: 90%;
 }
 .card-tools {
+  margin-top: var(--space-2);
   display: flex;
   gap: var(--space-2);
   flex-wrap: wrap;
 }
 .tool {
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
   color: var(--color-text-muted);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: 2px 8px;
+  text-transform: uppercase;
+  background: var(--color-bg-secondary);
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
 }
 </style>

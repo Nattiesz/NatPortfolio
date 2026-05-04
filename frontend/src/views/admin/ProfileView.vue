@@ -32,13 +32,21 @@
             <textarea v-model="form.bio" class="form-textarea" placeholder="Tell your story..." style="min-height:150px" />
           </div>
           <div class="form-group">
-            <label class="form-label">Avatar URL</label>
-            <input v-model="form.avatar_url" class="form-input" placeholder="https://... or /uploads/..." />
+            <label class="form-label">Avatar</label>
+            <div style="display:flex;gap:8px;">
+              <input v-model="form.avatar_url" class="form-input" placeholder="https://... or /uploads/..." style="flex:1" />
+              <button type="button" class="btn btn-ghost" @click="$refs.avatarInput.click()">Upload</button>
+              <input type="file" ref="avatarInput" @change="(e) => handleFileUpload(e, 'avatar_url')" accept="image/*" style="display:none" />
+            </div>
             <img v-if="form.avatar_url" :src="form.avatar_url" class="avatar-preview" alt="Avatar" />
           </div>
           <div class="form-group">
-            <label class="form-label">Resume / CV URL</label>
-            <input v-model="form.resume_url" class="form-input" placeholder="https://..." />
+            <label class="form-label">Resume / CV</label>
+            <div style="display:flex;gap:8px;">
+              <input v-model="form.resume_url" class="form-input" placeholder="https://..." style="flex:1" />
+              <button type="button" class="btn btn-ghost" @click="$refs.resumeInput.click()">Upload</button>
+              <input type="file" ref="resumeInput" @change="(e) => handleFileUpload(e, 'resume_url')" accept=".pdf,.doc,.docx" style="display:none" />
+            </div>
           </div>
         </div>
 
@@ -104,6 +112,32 @@ onMounted(async () => {
     }
   } catch {}
 })
+
+async function handleFileUpload(event, field) {
+  const file = event.target.files[0]
+  if (!file) return
+
+  const formData = new FormData()
+  formData.append('file', file)
+
+  saving.value = true
+  success.value = ''
+  error.value = ''
+
+  try {
+    const res = await api.post('/media/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    })
+    form.value[field] = res.data.url
+    success.value = 'File uploaded successfully!'
+    setTimeout(() => { success.value = '' }, 3000)
+  } catch (err) {
+    error.value = 'Failed to upload file'
+  } finally {
+    saving.value = false
+    event.target.value = ''
+  }
+}
 
 async function handleSave() {
   saving.value = true; success.value = ''; error.value = ''

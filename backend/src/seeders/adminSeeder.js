@@ -1,9 +1,6 @@
 const bcrypt = require('bcryptjs')
 require('dotenv').config()
-const { sequelize } = require('../config/database')
-const User = require('../models/User')
-const { Profile } = require('../models/index')
-const Category = require('../models/Category')
+const { sequelize, User, Profile, Category } = require('../models/index')
 
 async function seed() {
   try {

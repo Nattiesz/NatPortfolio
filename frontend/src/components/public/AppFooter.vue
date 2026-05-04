@@ -1,9 +1,9 @@
 <template>
   <footer class="footer">
-    <div class="container footer-inner">
+    <div class="footer-container footer-inner">
       <span class="footer-name">{{ profile?.name || 'Portfolio' }}</span>
       <span class="footer-copy">© {{ year }} — All rights reserved</span>
-      <span class="footer-built">Built with Vue.js + Three.js</span>
+      <span class="footer-built">Crafted with ♥ by {{ profile?.name || 'Nat' }}</span>
     </div>
   </footer>
 </template>
@@ -18,6 +18,10 @@ const year = new Date().getFullYear()
   border-top: 1px solid var(--color-border);
   padding: var(--space-6) 0;
 }
+.footer-container {
+  width: 100%;
+  padding: 0 var(--space-8);
+}
 .footer-inner {
   display: flex;
   align-items: center;
@@ -25,6 +29,10 @@ const year = new Date().getFullYear()
   flex-wrap: wrap;
   gap: var(--space-3);
 }
+@media (max-width: 768px) {
+  .footer-container { padding: 0 var(--space-6); }
+}
+
 .footer-name {
   font-family: var(--font-serif);
   font-style: italic;

@@ -3,7 +3,7 @@ const router = express.Router()
 const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken')
 const rateLimit = require('express-rate-limit')
-const User = require('../models/User')
+const { User } = require('../models/index')
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,

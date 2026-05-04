@@ -29,8 +29,8 @@
           <!-- Info -->
           <div class="modal-body">
             <div class="modal-header">
-              <span class="tag" v-if="project.Category" :style="{ color: project.Category?.color }">
-                {{ project.Category?.name }}
+              <span class="tag" v-if="project.category" :style="{ color: project.category?.color }">
+                {{ project.category?.name }}
               </span>
               <h2 class="modal-title">{{ project.title }}</h2>
               <p class="modal-tagline" v-if="project.tagline">{{ project.tagline }}</p>
@@ -60,8 +60,24 @@
               </div>
             </dl>
 
-            <div class="modal-description" v-if="project.description">
-              <p>{{ project.description }}</p>
+            <div class="modal-description" v-if="parsedDescription.length">
+              <template v-for="(block, idx) in parsedDescription" :key="idx">
+                <div v-if="block.type === 'text' && block.content" class="desc-block desc-text" v-html="formatText(block.content)"></div>
+                <div v-else-if="block.type === 'image' && block.url" class="desc-block desc-image">
+                  <img :src="block.url" alt="Project content image" />
+                </div>
+                <div v-else-if="block.type === 'video' && block.url" class="desc-block desc-video">
+                  <iframe v-if="isEmbedUrl(block.url)" :src="embedUrl(block.url)" frameborder="0" allowfullscreen></iframe>
+                  <video v-else controls :src="block.url" class="native-video"></video>
+                </div>
+                <div v-else-if="block.type === 'stats' && block.items?.length" class="desc-block desc-stats">
+                  <div class="stat-item" v-for="(stat, sIdx) in block.items" :key="sIdx">
+                    <div class="stat-value">{{ stat.value }}</div>
+                    <div class="stat-label">{{ stat.label }}</div>
+                  </div>
+                </div>
+                <div v-else-if="block.type === 'legacy'" class="desc-block desc-text" v-html="block.content"></div>
+              </template>
             </div>
 
             <a v-if="project.external_url" :href="project.external_url" target="_blank" rel="noopener" class="btn btn-primary modal-cta">
@@ -75,7 +91,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, nextTick } from 'vue'
 
 const props = defineProps({
   project: { type: Object, default: null }
@@ -83,10 +99,70 @@ const props = defineProps({
 defineEmits(['close'])
 
 const activeImage = ref(0)
+const observer = ref(null)
 
 const images = computed(() => props.project?.images || [])
 
-watch(() => props.project, () => { activeImage.value = 0 })
+const parsedDescription = computed(() => {
+  if (!props.project?.description) return []
+  try {
+    const parsed = JSON.parse(props.project.description)
+    if (Array.isArray(parsed)) return parsed
+    return [{ type: 'legacy', content: props.project.description }]
+  } catch(e) {
+    return [{ type: 'legacy', content: props.project.description }]
+  }
+})
+
+function formatText(text) {
+  if (!text) return ''
+  if (text.includes('<p>') || text.includes('<ul>') || text.includes('<h1>') || text.includes('<h2>') || text.includes('<br>')) {
+    return text;
+  }
+  return text.replace(/\n/g, '<br>')
+}
+
+function isEmbedUrl(url) {
+  if (!url) return false
+  return url.includes('youtube.com') || url.includes('youtu.be') || url.includes('vimeo.com')
+}
+
+function embedUrl(url) {
+  if (!url) return ''
+  let finalUrl = url
+  const ytMatch = url.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/)
+  if (ytMatch) return `https://www.youtube.com/embed/${ytMatch[1]}`
+  
+  const vimeoMatch = url.match(/vimeo\.com\/(?:.*#|.*\/videos\/)?([0-9]+)/)
+  if (vimeoMatch) return `https://player.vimeo.com/video/${vimeoMatch[1]}`
+  
+  return finalUrl
+}
+
+function initObserver() {
+  if (observer.value) observer.value.disconnect()
+  observer.value = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('reveal-active'), 50)
+        observer.value.unobserve(entry.target)
+      }
+    })
+  }, { threshold: 0.05, rootMargin: '0px 0px -20px 0px' })
+  
+  document.querySelectorAll('.desc-block').forEach((el, index) => {
+    el.style.transitionDelay = `${(index % 5) * 100}ms`
+    observer.value.observe(el)
+  })
+}
+
+watch(() => props.project, async () => { 
+  activeImage.value = 0 
+  if (props.project) {
+    await nextTick()
+    initObserver()
+  }
+}, { immediate: true })
 </script>
 
 <style scoped>
@@ -194,11 +270,103 @@ watch(() => props.project, () => { activeImage.value = 0 })
   font-size: 0.9375rem;
   color: var(--color-text);
 }
-.modal-description p {
+.modal-description {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.desc-block {
+  width: 100%;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s cubic-bezier(0.23, 1, 0.32, 1), transform 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.desc-block.reveal-active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.desc-text {
   font-size: 1rem;
   color: var(--color-text-muted);
   line-height: 1.8;
 }
+.desc-text:deep(h1), .desc-text:deep(h2), .desc-text:deep(h3) {
+  color: var(--color-text-strong);
+  margin-top: var(--space-6);
+  margin-bottom: var(--space-3);
+  font-family: var(--font-serif);
+  font-style: italic;
+}
+.desc-text:deep(ul), .desc-text:deep(ol) {
+  margin-left: var(--space-6);
+  margin-bottom: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.desc-text:deep(p) {
+  margin-bottom: var(--space-4);
+}
+.desc-text:deep(p:last-child) {
+  margin-bottom: 0;
+}
+
+.desc-image {
+  margin: 0.5rem 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+}
+
+.desc-image img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.desc-video {
+  position: relative;
+  width: 100%;
+  padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+}
+.desc-video iframe, .desc-video .native-video {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: black;
+}
+
+.desc-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  justify-content: center;
+  margin: var(--space-8) 0;
+}
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 150px;
+}
+.stat-value {
+  font-size: 3rem;
+  font-weight: 800;
+  font-family: var(--font-sans);
+  color: var(--color-accent);
+  line-height: 1;
+}
+.stat-label {
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-text-muted);
+}
+
 .modal-cta { align-self: flex-start; }
 
 /* Transitions */

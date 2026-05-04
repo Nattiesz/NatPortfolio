@@ -61,6 +61,7 @@
 import { ref, onMounted } from 'vue'
 import AdminLayout from '@/components/admin/AdminLayout.vue'
 import api from '@/services/api'
+import Swal from 'sweetalert2'
 
 const categories = ref([])
 const loading = ref(true)
@@ -96,13 +97,29 @@ async function saveCategory() {
       categories.value.push(res.data)
     }
     showForm.value = false
-  } catch { alert('Save failed') }
+    Swal.fire({ icon: 'success', title: 'Success', text: 'Category saved successfully', timer: 1500, showConfirmButton: false })
+  } catch { Swal.fire({ icon: 'error', title: 'Error', text: 'Save failed' }) }
 }
 
 async function deleteCategory(id) {
-  if (!confirm('Delete this category?')) return
-  await api.delete(`/categories/${id}`)
-  categories.value = categories.value.filter(c => c.id !== id)
+  const result = await Swal.fire({
+    title: 'Are you sure?',
+    text: "Delete this category?",
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#ef4444',
+    cancelButtonColor: '#6b7280',
+    confirmButtonText: 'Yes, delete it!'
+  })
+  if (!result.isConfirmed) return
+  
+  try {
+    await api.delete(`/categories/${id}`)
+    categories.value = categories.value.filter(c => c.id !== id)
+    Swal.fire('Deleted!', 'Category has been deleted.', 'success')
+  } catch {
+    Swal.fire('Error', 'Failed to delete category', 'error')
+  }
 }
 </script>
 

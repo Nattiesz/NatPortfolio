@@ -43,8 +43,8 @@
                 </div>
               </td>
               <td>
-                <span class="tag" v-if="project.Category" :style="{ borderColor: project.Category.color + '40', color: project.Category.color }">
-                  {{ project.Category.name }}
+                <span class="tag" v-if="project.category" :style="{ borderColor: project.category.color + '40', color: project.category.color }">
+                  {{ project.category.name }}
                 </span>
               </td>
               <td><span class="cell-muted">{{ project.project_type || '—' }}</span></td>
@@ -71,21 +71,6 @@
         </table>
       </div>
 
-      <!-- Delete confirm modal -->
-      <Teleport to="body">
-        <Transition name="modal">
-          <div v-if="deleteTarget" class="confirm-backdrop" @click.self="deleteTarget = null">
-            <div class="confirm-box anim-scale-in">
-              <h3>Delete Project?</h3>
-              <p>Are you sure you want to delete <strong>{{ deleteTarget.title }}</strong>? This cannot be undone.</p>
-              <div class="confirm-actions">
-                <button class="btn btn-ghost" @click="deleteTarget = null">Cancel</button>
-                <button class="btn delete-btn-confirm" @click="handleDelete">Delete</button>
-              </div>
-            </div>
-          </div>
-        </Transition>
-      </Teleport>
     </div>
   </AdminLayout>
 </template>
@@ -95,13 +80,13 @@ import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import AdminLayout from '@/components/admin/AdminLayout.vue'
 import api from '@/services/api'
+import Swal from 'sweetalert2'
 
 const adminPath = import.meta.env.VITE_ADMIN_PATH || 'nat-studio'
 const projects = ref([])
 const loading = ref(true)
 const search = ref('')
 const filterStatus = ref('')
-const deleteTarget = ref(null)
 
 const filtered = computed(() => {
   return projects.value.filter(p => {
@@ -119,15 +104,26 @@ onMounted(async () => {
   } finally { loading.value = false }
 })
 
-function confirmDelete(project) { deleteTarget.value = project }
+async function confirmDelete(project) {
+  const result = await Swal.fire({
+    title: 'Delete Project?',
+    html: `Are you sure you want to delete <strong>${project.title}</strong>? This cannot be undone.`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#ef4444',
+    cancelButtonColor: '#6b7280',
+    confirmButtonText: 'Delete'
+  })
 
-async function handleDelete() {
-  if (!deleteTarget.value) return
-  try {
-    await api.delete(`/projects/${deleteTarget.value.id}`)
-    projects.value = projects.value.filter(p => p.id !== deleteTarget.value.id)
-    deleteTarget.value = null
-  } catch (err) { alert('Failed to delete') }
+  if (result.isConfirmed) {
+    try {
+      await api.delete(`/projects/${project.id}`)
+      projects.value = projects.value.filter(p => p.id !== project.id)
+      Swal.fire('Deleted!', 'The project has been deleted.', 'success')
+    } catch (err) {
+      Swal.fire('Error', 'Failed to delete project', 'error')
+    }
+  }
 }
 </script>
 
@@ -167,19 +163,5 @@ async function handleDelete() {
 .delete-btn { background: transparent; border: 1px solid rgba(239,68,68,0.3); color: #ef4444; }
 .delete-btn:hover { background: rgba(239,68,68,0.1); }
 .empty-row { text-align: center; padding: var(--space-10); color: var(--color-text-muted); }
-
-.confirm-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: var(--z-modal); }
-.confirm-box {
-  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl);
-  padding: var(--space-8); max-width: 420px; width: 90%;
-  display: flex; flex-direction: column; gap: var(--space-4);
-}
-.confirm-box h3 { color: var(--color-text-strong); }
-.confirm-box p { color: var(--color-text-muted); font-size: 0.9375rem; line-height: 1.6; }
-.confirm-box strong { color: var(--color-text); }
-.confirm-actions { display: flex; gap: var(--space-3); justify-content: flex-end; }
-.delete-btn-confirm { background: #ef4444; color: white; border: none; padding: var(--space-2) var(--space-5); border-radius: var(--radius-full); cursor: pointer; font-weight: 500; }
-.delete-btn-confirm:hover { background: #dc2626; }
-.modal-enter-active, .modal-leave-active { transition: opacity 0.2s ease; }
-.modal-enter-from, .modal-leave-to { opacity: 0; }
+.empty-row { text-align: center; padding: var(--space-10); color: var(--color-text-muted); }
 </style>
